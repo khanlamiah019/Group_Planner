@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Hormona startup planner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23B4583A'/%3E%3Cpath d='M30 13A19 19 0 0 0 30 51A24 24 0 0 1 30 13Z' fill='%23F7F0E6'/%3E%3Cpath d='M33 46C33 35 39 29 49 28C49 38 43 44 33 46Z' fill='%23AFC09A'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=DM+Sans:wght@400;500;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+/* VOICE: calm, clear, encouraging; a founder's field journal, not a corporate PMO
+   IDEA: the cycle as the plan: five gates drawn as moon phases, new moon to full
+   COLOUR and TYPE: Hormona clay paper, terracotta, sage, moon gold; plum at night. Fraunces, DM Sans, Caveat
+   PEOPLE: Manuela purple, Taarini red, Lamiah blue */
+:root{color-scheme:light dark;--bg:light-dark(#F4ECE1,#1B1320);--card:light-dark(#FFFBF5,#2A1F31);--ink:light-dark(#3B2A22,#F2EADF);--soft:light-dark(#6E5A4E,#C3B2CA);--line:light-dark(#E4D4C1,#43354C);--terra:light-dark(#A9502F,#E39072);--on:light-dark(#FFF8F0,#1B1320);--sage:light-dark(#56664A,#AFC09A);--sage-bg:light-dark(#DCE3D0,#2E392A);--gold:#D9AE62;--plum:#2B1F33;--col:light-dark(#EADFD0,#241A2B)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:500;margin:0;line-height:1.08;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--terra);outline-offset:2px}
+a{color:var(--terra)}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}
+.wrapc{max-width:1240px;margin:0 auto}
+.hand{font-family:Caveat,cursive;font-size:22px;color:var(--terra);line-height:1}
+.muted{color:var(--soft);font-size:13px}
+.logo{display:inline-flex;align-items:center;gap:10px}.logo b{font:600 26px Fraunces,serif;letter-spacing:-.5px}
+.topbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+.head h1{font-size:clamp(30px,4.4vw,48px);margin-top:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px}
+.kpi b{display:block;font:600 28px Fraunces,serif;white-space:nowrap}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--sage)}
+.gates{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:18px;background:var(--plum);border-radius:22px;padding:16px;color:#F2EADF}
+.gate{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;font-size:12px;background:none;border:0;color:inherit;border-radius:14px;padding:4px}
+.gate:hover{background:rgba(255,255,255,.06)}
+.gate b{font:500 15px Fraunces,serif}
+.gate small{opacity:.78}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:22px 0 12px}
+.tabs{display:flex;gap:4px;background:var(--line);padding:4px;border-radius:999px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;border:0;background:none;border-radius:999px;min-height:40px;padding:0 14px;font-weight:700;color:var(--soft);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.tabs button.on{background:var(--card);color:var(--terra)}
+.badge{background:var(--terra);color:var(--on);border-radius:999px;font-size:11px;padding:0 7px;line-height:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:36px;padding:0 12px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.chip.on{border-color:var(--ink);font-weight:700}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.av{width:22px;height:22px;border-radius:50%;flex:none;display:inline-grid;place-items:center;color:#fff;font:700 11px "DM Sans",sans-serif;border:2px solid var(--card)}
+.avs{display:inline-flex}.avs .av+.av{margin-left:-6px}
+.btn{border:0;border-radius:999px;min-height:40px;padding:0 16px;font-weight:700;background:var(--terra);color:var(--on);display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn.ghost{background:transparent;border:1.5px solid var(--terra);color:var(--terra)}
+.btn.sm{min-height:32px;padding:0 12px;font-size:13px}
+.link{border:0;background:none;padding:0;color:var(--terra);font-weight:700;font-size:13px}
+select,input[type=date],input[type=text],input[type=email],input[type=url],input[type=search],textarea{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:36px;padding:4px 8px;font-size:14px}
+textarea{resize:vertical}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;min-height:34px;padding:0 12px;font-size:13px;color:var(--soft)}
+.seg button.on{background:var(--ink);color:var(--bg);font-weight:700}
+.scroll{overflow-x:auto}
+.rm{position:relative;overflow:hidden;min-width:1100px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px 14px}
+.rmrow{display:grid;grid-template-columns:230px 1fr;align-items:center;min-height:34px}
+.rmrow .lab{font-size:13px;padding-right:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;background:none;border:0;text-align:left}
+.track{position:relative;height:30px}
+.track .b{position:absolute;top:7px;height:16px;border-radius:9px;border:0;padding:0;cursor:grab;touch-action:none}
+.track .b:active{cursor:grabbing}
+.track .b .h{position:absolute;top:-4px;bottom:-4px;width:9px;cursor:ew-resize}
+.track .b .h.l{left:-3px}.track .b .h.r{right:-3px}
+.track .b.dragging{box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 25%,transparent);z-index:3}
+.wsh{font:600 14px Fraunces,serif;padding:12px 0 4px;display:flex;align-items:center;gap:8px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:2px 0 8px}
+.legend span{display:inline-flex;gap:6px;align-items:center;font-size:13px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.col{background:var(--col);border-radius:20px;padding:10px;min-height:200px;transition:outline-color .15s;outline:2px dashed transparent;outline-offset:-4px}
+.col.over{outline-color:var(--terra)}
+.col h3{font-size:17px;padding:6px 6px 10px;display:flex;justify-content:space-between}
+.tc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px;border-left:4px solid var(--pc,var(--line))}
+.tc[draggable=true]{cursor:grab}
+.tc button.t{border:0;background:none;padding:0;text-align:left;font-weight:700;font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.st-todo{background:var(--line);color:var(--soft)}.st-doing{background:light-dark(#F6E7C8,#4A3D26);color:light-dark(#7A5715,#F0D39A)}.st-blocked{background:light-dark(#F5DED3,#4A2F33);color:var(--terra)}.st-done{background:var(--sage-bg);color:var(--sage)}
+.risk-high{background:light-dark(#F5DED3,#4A2F33);color:var(--terra)}.risk-medium{background:light-dark(#F6E7C8,#4A3D26);color:light-dark(#7A5715,#F0D39A)}.risk-low{background:var(--sage-bg);color:var(--sage)}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:18px;overflow:hidden}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:14px}
+th{font-size:12px;color:var(--soft);font-weight:700}
+td.d{white-space:nowrap}
+tr.isdone td{opacity:.62}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.src{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;text-align:left}
+button.card{cursor:pointer;font:inherit;color:inherit}
+button.card:hover{border-color:var(--soft)}
+.card h3{font-size:19px}
+.quote{font-family:Caveat,cursive;font-size:21px;line-height:1.15;color:var(--terra)}
+.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.fchips{display:flex;flex-wrap:wrap;gap:4px}
+.fchips span{font-size:12px;background:var(--line);border-radius:999px;padding:1px 8px}
+.matrix th,.matrix td{text-align:center;vertical-align:middle}
+.matrix th:first-child,.matrix td:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1}
+.matrix th.fh{min-width:92px;font-size:12px}
+.matrix th.fh button{border:0;background:none;padding:0;color:inherit;font:inherit;font-weight:700}
+.matrix tr.self td{background:light-dark(#F7EBDD,#33263A)}
+.tick{width:30px;height:30px;border-radius:9px;border:1.5px solid var(--line);background:none;font-weight:700;color:var(--sage);font-size:16px}
+.tick.on{background:var(--sage-bg);border-color:var(--sage)}
+.compose{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.compose textarea{border:0;background:transparent;min-height:70px;font-size:16px;padding:4px}
+.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.post{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;border-top:5px solid var(--pc);display:flex;flex-direction:column;gap:8px}
+.post p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.post.pinned{box-shadow:0 0 0 2px var(--gold)}
+.post .ph{display:flex;align-items:center;gap:8px}
+.post .acts{display:flex;gap:12px;margin-top:auto}
+dialog{border:0;border-radius:24px;padding:0;max-width:600px;width:calc(100% - 24px);background:var(--card);color:var(--ink);max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgba(27,19,32,.45)}
+.dlg{padding:22px}
+.dlg label.muted{display:block}
+.dlg .full{width:100%;margin:4px 0 10px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.save{font-size:12px;color:var(--soft)}
+.online{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--soft)}
+/* reminder banner: see-through, stays at the top while you scroll */
+#remind{position:sticky;top:0;z-index:30}
+.remind{background:color-mix(in srgb,var(--terra) 13%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);border-bottom:1px solid color-mix(in srgb,var(--terra) 30%,transparent)}
+.rin{display:flex;align-items:center;gap:12px;padding:8px max(4vw,16px);max-width:calc(1240px + 8vw);margin:0 auto}
+.rlist{display:flex;gap:8px;flex:1;overflow-x:auto;scrollbar-width:none;align-items:center}
+.rlist button{flex:none;border:1px solid color-mix(in srgb,var(--terra) 28%,transparent);background:color-mix(in srgb,var(--card) 55%,transparent);border-radius:999px;padding:3px 12px 3px 4px;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.rlist em{font-style:normal;color:var(--terra);font-weight:700}
+.rlist em.late{color:light-dark(#9E2B22,#FF9C8A)}
+.rx{border:0;background:none;font-size:20px;line-height:1;color:var(--soft);padding:4px 6px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 18px;font-size:14px;display:flex;gap:14px;align-items:center;z-index:60;box-shadow:0 8px 30px rgba(0,0,0,.2);max-width:calc(100% - 24px)}
+.toast button{border:0;background:none;color:var(--gold);font-weight:700;padding:0}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;border-radius:8px;padding:3px 8px;z-index:70;display:none}
+.auth{min-height:100dvh;display:grid;place-items:center}
+.authcard{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:32px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:14px}
+.authcard h1{font-size:34px}
+.authcard input[type=email],.authcard input[type=text]{width:100%;min-height:46px;font-size:16px;padding:8px 14px;border-radius:14px}
+.code{letter-spacing:.4em;font:600 24px "DM Sans",monospace !important;text-align:center}
+.err{color:var(--terra);font-size:14px;min-height:1em;margin:0}
+.moonrow{display:inline-flex;gap:6px;margin-top:2px;background:var(--plum);border-radius:999px;padding:6px 10px;align-self:flex-start}
+.empty{padding:28px;text-align:center;border:1.5px dashed var(--line);border-radius:18px;color:var(--soft)}
+.progress3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.board{grid-template-columns:minmax(0,1fr)}.gates{grid-template-columns:repeat(5,minmax(120px,1fr));overflow-x:auto}.progress3{grid-template-columns:minmax(0,1fr)}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.remind label{display:none !important}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-size:12px;color:var(--soft)}}
+@media(prefers-reduced-motion:no-preference){.track .b{transition:filter .15s}.track .b:hover{filter:brightness(1.1)}}
+</style>
+</head>
+<body>
+<div id="remind"></div>
+<div id="app"><section class="band auth"><p class="muted">Loading…</p></section></div>
+<dialog id="dlg"></dialog>
+<div id="tip"></div>
+<div id="toastbox"></div>
+<script>
+/* =====================================================================
+   1. CONNECT YOUR SUPABASE PROJECT
+   Paste the two values from Supabase -> Project Settings -> API keys.
+   The publishable (or "anon") key is meant to be public: the database
+   rules only let the three team emails read or change anything.
+   Leave the placeholders as they are to try the planner in demo mode.
+   ===================================================================== */
+const CONFIG = {
+  url: 'https://jnywhjsafabkjarxonei.supabase.co',  // your Supabase Project URL
+  key: 'sb_publishable_S1GWor-ty2rkzN3ZVJAm_w_7cLA5NxZ',  // publishable key (safe to be public)
+  remindDays: 3                                    // banner shows tasks due within this many days
+};
+/* ===================================================================== */
+
+CONFIG.url = String(CONFIG.url).trim().replace(/\/(rest|auth)\/v1\/?.*$/, '').replace(/\/+$/, '');
+CONFIG.key = String(CONFIG.key).trim();
+(() => {
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = { get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, v) } catch (e) {} } };
+const DEMO = !/^https:\/\/\S+/.test(CONFIG.url) || !CONFIG.key || CONFIG.key.startsWith('PASTE');
+
+const WS = {research:['Understand and interviews','#5E7050'],moat:['Moat and strategy','#7A5A8C'],concept:['Product concept','#B4583A'],validate:['Validation','#C2667A'],build:['Build','#8A6A4A'],brand:['Branding','#C99A45'],gtm:['Go-to-market','#3F7F7A'],ops:['Legal and ops','#8C8578'],raise:['Fundraising','#4F6E8C']};
+const STS = {todo:'Not started',doing:'In progress',blocked:'Blocked',done:'Done'};
+const ITYPES = {consumer:'Consumer',clinician:'Clinician',investor:'Investor or founder',other:'Other'};
+const TARGET = {consumer:25,clinician:10,investor:5};
+const RISK = {high:'High copy risk',medium:'Medium copy risk',low:'Low copy risk'};
+
+/* ---------- dates ---------- */
+const day = d => Date.parse(d) / 864e5;
+const iso = n => new Date(Math.round(n) * 864e5).toISOString().slice(0, 10);
+const todayISO = () => { const n = new Date(); return iso(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5) };
+const TD = () => day(todayISO());
+const fmt = d => d ? new Date(Date.parse(d)).toLocaleDateString('en-US', {month:'short', day:'numeric', timeZone:'UTC'}) : '';
+const fmtY = d => d ? new Date(Date.parse(d)).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'}) : '';
+const ago = ts => { if (!ts) return ''; const s = (Date.now() - Date.parse(ts)) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + 'm ago'; if (s < 86400) return Math.floor(s / 3600) + 'h ago'; if (s < 604800) return Math.floor(s / 86400) + 'd ago'; return new Date(ts).toLocaleDateString('en-US', {month:'short', day:'numeric'}) };
+const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+/* ---------- state ---------- */
+const R = new Map();                 // every row from the database, by id
+let ME = null, EMAIL = '';
+const U = {view: LS.get('hormona-view', 'roadmap'), ws: null, owner: '', colorBy: LS.get('hormona-colorby', 'person'), hideDone: false, dueSoon: false, iq: '', itype: '', cview: 'matrix', status: '', online: [], remindMine: LS.get('hormona-remind-mine') === '1'};
+
+const live = k => [...R.values()].filter(r => r.kind === k && !r.deleted_at);
+const obj = r => ({...r.data, id: r.id, _r: r});
+const people = () => live('person').map(r => r.data).sort((a, b) => (a.order || 0) - (b.order || 0));
+const P = k => people().find(p => p.key === k) || {key: k, name: k || '?', color: '#8C8578'};
+const byEmail = e => people().find(p => (p.email || '').toLowerCase() === String(e || '').toLowerCase());
+const tasks = () => live('task').map(obj);
+const task = id => { const r = R.get(id); return r ? obj(r) : null };
+const gates = () => live('gate').map(obj).sort((a, b) => a.order - b.order);
+const features = () => live('feature').map(obj).sort((a, b) => (a.order || 0) - (b.order || 0));
+const comps = () => live('competitor').map(obj).sort((a, b) => (b.self ? 1 : 0) - (a.self ? 1 : 0) || (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name));
+const vis = () => tasks().filter(t => (!U.ws || t.ws === U.ws) && (!U.owner || t.o.includes(U.owner === 'me' ? ME : U.owner)) && (!U.hideDone || t.st !== 'done') && (!U.dueSoon || dueSoon(t)));
+const dueSoon = t => t.st !== 'done' && day(t.e) <= TD() + CONFIG.remindDays;
+const av = k => { const p = P(k); return `<span class="av" style="background:${p.color}" title="${esc(p.name)}">${esc((p.name || '?')[0])}</span>` };
+const avs = ks => `<span class="avs">${(ks || []).map(av).join('')}</span>`;
+const names = ks => (ks || []).map(k => esc(P(k).name)).join(', ');
+
+/* ---------- database layer ---------- */
+let sb = null;
+const remember = () => LS.get('hormona-remember') === '1';
+const authStore = {
+  getItem: k => { try { return (remember() ? localStorage : sessionStorage).getItem(k) } catch (e) { return null } },
+  setItem: (k, v) => { try { (remember() ? localStorage : sessionStorage).setItem(k, v) } catch (e) {} },
+  removeItem: k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k) } catch (e) {} }
+};
+if (!DEMO && window.supabase) sb = window.supabase.createClient(CONFIG.url, CONFIG.key, {auth: {storage: authStore, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false}});
+
+const failed = new Map();
+const DB = DEMO ? {
+  async load() { let a = null; try { a = JSON.parse(LS.get('hormona-demo')) } catch (e) {} if (!a) { a = demoSeed(); LS.set('hormona-demo', JSON.stringify(a)) } return a },
+  persist() { LS.set('hormona-demo', JSON.stringify([...R.values()])) },
+  async upsert() { this.persist() }, async del() { this.persist() },
+  subscribe() { window.addEventListener('storage', e => { if (e.key === 'hormona-demo') { R.clear(); JSON.parse(e.newValue || '[]').forEach(r => R.set(r.id, r)); scheduleRender() } }); setStatus('Demo: saved in this browser only') }
+} : {
+  async load() { const all = []; for (let from = 0; ; from += 1000) { const {data, error} = await sb.from('items').select('*').order('id').range(from, from + 999); if (error) throw error; all.push(...data); if (data.length < 1000) break } return all },
+  async upsert(r) { const {error} = await sb.from('items').upsert({id: r.id, kind: r.kind, data: r.data, deleted_at: r.deleted_at || null}); if (error) { failed.set(r.id, r); setStatus('Not saved yet: retrying…'); setTimeout(flush, 5000) } else { failed.delete(r.id); if (!failed.size) setStatus('Synced live') } },
+  async del(id) { const {error} = await sb.from('items').delete().eq('id', id); if (error) toast('Could not delete: ' + error.message) },
+  subscribe() {
+    let first = true;
+    sb.channel('hormona-items').on('postgres_changes', {event: '*', schema: 'public', table: 'items'}, p => {
+      if (p.eventType === 'DELETE') R.delete(p.old.id); else if (!failed.has(p.new.id)) R.set(p.new.id, p.new);
+      scheduleRender();
+    }).subscribe(s => {
+      if (s === 'SUBSCRIBED') { setStatus('Synced live'); if (!first) resync(); first = false; flush() }
+      else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED') setStatus('Reconnecting…');
+    });
+  }
+};
+async function flush() { for (const r of [...failed.values()]) await DB.upsert(r) }
+async function resync() { try { const all = await DB.load(); R.clear(); all.forEach(r => R.set(r.id, r)); failed.forEach(r => R.set(r.id, r)); scheduleRender() } catch (e) {} }
+window.addEventListener('online', () => { if (!DEMO) { flush(); resync() } });
+
+function put(kind, id, data, extra = {}) {
+  const old = R.get(id);
+  const row = {...(old || {created_at: new Date().toISOString(), created_by: EMAIL}), id, kind, data, deleted_at: old ? old.deleted_at : null, ...extra, updated_at: new Date().toISOString(), updated_by: EMAIL};
+  R.set(id, row); DB.upsert(row); render(); return row;
+}
+const patch = (id, ch) => { const r = R.get(id); if (r) put(r.kind, id, {...r.data, ...ch}) };
+const archive = id => { const r = R.get(id); if (r) put(r.kind, id, r.data, {deleted_at: new Date().toISOString()}) };
+const restore = id => { const r = R.get(id); if (r) put(r.kind, id, r.data, {deleted_at: null}) };
+const destroy = id => { R.delete(id); DB.del(id); if (DEMO) DB.persist(); render() };
+
+/* ---------- status, toast, presence ---------- */
+function setStatus(s) { U.status = s; const el = $('#save'); if (el) el.textContent = s }
+let toastT;
+function toast(msg, undo) {
+  clearTimeout(toastT);
+  $('#toastbox').innerHTML = `<div class="toast" role="status"><span>${esc(msg)}</span>${undo ? '<button data-a="undo">Undo</button>' : ''}</div>`;
+  toast.undo = undo; toastT = setTimeout(() => { $('#toastbox').innerHTML = ''; toast.undo = null }, 6000);
+}
+function presence() {
+  if (DEMO) { U.online = [ME]; return }
+  const ch = sb.channel('hormona-presence', {config: {presence: {key: ME}}});
+  ch.on('presence', {event: 'sync'}, () => { U.online = Object.keys(ch.presenceState()); paintOnline() })
+    .subscribe(async s => { if (s === 'SUBSCRIBED') await ch.track({at: Date.now()}) });
+}
+const onlineHTML = () => U.online.length ? `<span class="online">${avs(U.online)} online</span>` : '';
+function paintOnline() { const el = $('#online'); if (el) el.innerHTML = onlineHTML() }
+
+/* ---------- re-render without stealing focus ---------- */
+let pending = false, drag = null;
+function scheduleRender() {
+  const a = document.activeElement;
+  if ($('#dlg').open || drag || (a && a.closest && a.closest('#app') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value)) { pending = true; return }
+  render();
+}
+document.addEventListener('focusout', () => setTimeout(() => { if (pending) { pending = false; scheduleRender() } }, 50));
+$('#dlg').addEventListener('close', () => { if (pending) { pending = false; scheduleRender() } });
+
+/* ---------- pictures ---------- */
+function moon(i, s = 34) { const off = [0, 9, 14, 20, 99][i] ?? 99; return `<svg width="${s}" height="${s}" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="#E2B871"/>${i < 4 ? `<circle cx="${17 - off}" cy="17" r="14" fill="#2B1F33"/>` : ''}${i === 0 ? '<circle cx="17" cy="17" r="13.3" fill="none" stroke="#E2B871" stroke-width="1.4"/>' : ''}</svg>` }
+const LOGO = `<span class="logo"><svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#B4583A"/><path d="M30 13A19 19 0 0 0 30 51A24 24 0 0 1 30 13Z" fill="#F7F0E6"/><path d="M33 46C33 35 39 29 49 28C49 38 43 44 33 46Z" fill="#AFC09A"/><path d="M33 46C37 40 41 35 47 31" stroke="#56664A" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><b>hormona</b></span>`;
+
+/* =====================================================================
+   SIGN IN: email -> 6-digit code sent to Gmail -> in
+   ===================================================================== */
+function signIn(step = 'email', email = '', msg = '') {
+  $('#remind').innerHTML = '';
+  const moons = `<div class="moonrow">${[0, 1, 2, 3, 4].map(i => moon(i, 22)).join('')}</div>`;
+  let body;
+  if (DEMO) body = `<p class="muted">Demo mode: Supabase is not connected yet, so there is no email code and everything saves in this browser only. Pick who you are to preview.</p>
+    <div class="chips">${demoPeople().filter(p => !p.external).map(p => `<button class="btn" style="background:${p.color};color:#fff" data-demo="${p.key}">${esc(p.name)}</button>`).join('')}</div>
+    <p class="muted">To go live, follow the setup guide (README) and paste your Supabase keys at the top of index.html.</p>`;
+  else if (step === 'email') body = `<p class="muted">Sign in with your team Gmail. We'll email you a one-time code.</p>
+    <form id="f-email" style="display:flex;flex-direction:column;gap:12px"><input type="email" name="email" required autocomplete="email" placeholder="you@gmail.com" value="${esc(email)}" aria-label="Gmail address">
+    <label class="muted" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="remember" ${remember() ? 'checked' : ''}> Keep me signed in on this device</label>
+    <button class="btn">Email me a code</button><p class="err" role="alert">${esc(msg)}</p></form>`;
+  else body = `<p class="muted">We sent a code to <b>${esc(email)}</b>. It can take a minute; check spam too.</p>
+    <form id="f-code" style="display:flex;flex-direction:column;gap:12px"><input type="hidden" name="email" value="${esc(email)}"><input type="text" name="code" class="code" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" placeholder="••••••" aria-label="Verification code">
+    <button class="btn">Verify and sign in</button><p class="err" role="alert">${esc(msg)}</p>
+    <div style="display:flex;justify-content:space-between"><button type="button" class="link" data-a="resend" data-email="${esc(email)}">Send a new code</button><button type="button" class="link" data-a="change-email">Use a different email</button></div></form>`;
+  $('#app').innerHTML = `<section class="band auth"><div class="authcard">${LOGO}${moons}<h1>${step === 'code' ? 'Check your inbox' : 'Welcome back'}</h1>${body}</div></section>`;
+  const f = $('#app input:not([type=hidden]):not([type=checkbox])'); if (f) f.focus();
+}
+function authError(e, stage) {
+  const m = (e && e.message) || '';
+  if (/database error|not on the hormona team|signups? not allowed/i.test(m)) return "That email isn't on the Hormona team.";
+  if (e && e.status === 429 || /rate limit|after \d+ seconds|security purposes/i.test(m)) return 'Too many codes requested. Wait a minute, then try again.';
+  if (/failed to fetch|networkerror|load failed/i.test(m)) return "Can't reach Supabase. Check the url at the top of index.html.";
+  if (/invalid api key|no api key/i.test(m)) return 'Supabase rejected the key. Check the key at the top of index.html (use the publishable or anon key).';
+  if (/error sending|smtp|email/i.test(m) && stage === 'send') return 'Supabase could not send the email (' + m + '). Check Authentication > Emails > SMTP Settings.';
+  if (stage === 'verify' && /expired|invalid|token/i.test(m)) return 'That code is wrong or has expired. Request a new one.';
+  return (stage === 'send' ? 'Could not send the code: ' : '') + (m || 'Something went wrong. Try again.');
+}
+async function sendCode(email, btn) {
+  if (btn) { btn.disabled = true; btn.textContent = 'Sending…' }
+  const {error} = await sb.auth.signInWithOtp({email, options: {shouldCreateUser: true}});
+  if (error) { console.error(error); return signIn('email', email, authError(error, 'send')) }
+  signIn('code', email);
+}
+document.addEventListener('submit', async e => {
+  const f = e.target;
+  if (f.id === 'f-email') { e.preventDefault(); const fd = new FormData(f); LS.set('hormona-remember', fd.get('remember') ? '1' : '0'); await sendCode(String(fd.get('email')).trim().toLowerCase(), f.querySelector('.btn')) }
+  if (f.id === 'f-code') {
+    e.preventDefault(); const fd = new FormData(f), email = fd.get('email'), btn = f.querySelector('.btn');
+    btn.disabled = true; btn.textContent = 'Checking…';
+    const {data, error} = await sb.auth.verifyOtp({email, token: String(fd.get('code')).replace(/\D/g, ''), type: 'email'});
+    if (error) { console.error(error); return signIn('code', email, authError(error, 'verify')) }
+    start(data.session.user.email);
+  }
+});
+
+async function boot() {
+  if (DEMO) { const who = sessionStorage.getItem('hormona-demo-who'); return who ? start(who + '@demo') : signIn() }
+  if (!sb) { $('#app').innerHTML = `<section class="band auth"><div class="authcard">${LOGO}<h1>Can't reach the sign-in service</h1><p class="muted">The Supabase library didn't load. Check your connection and reload.</p></div></section>`; return }
+  const {data: {session}} = await sb.auth.getSession();
+  sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') location.reload() });
+  if (session) start(session.user.email); else signIn();
+}
+async function start(email) {
+  EMAIL = String(email).toLowerCase();
+  $('#app').innerHTML = `<section class="band auth"><div class="authcard">${LOGO}<p class="muted">Loading the plan…</p></div></section>`;
+  let data;
+  try { data = await DB.load() } catch (e) { return notOnTeam('The planner could not load: ' + e.message) }
+  R.clear(); data.forEach(r => R.set(r.id, r));
+  const me = byEmail(EMAIL);
+  if (!me) return notOnTeam(data.length ? `${EMAIL} isn't listed as a team member.` : `${EMAIL} doesn't have access to the Hormona planner, or the database setup hasn't been run yet.`);
+  ME = me.key;
+  DB.subscribe(); presence(); render();
+}
+function notOnTeam(msg) {
+  $('#app').innerHTML = `<section class="band auth"><div class="authcard">${LOGO}<h1>No access</h1><p class="muted">${esc(msg)}</p><button class="btn ghost" data-a="signout">Sign out</button></div></section>`;
+}
+async function signOut() { if (DEMO) { sessionStorage.removeItem('hormona-demo-who'); return location.reload() } await sb.auth.signOut(); location.reload() }
+
+/* =====================================================================
+   VIEWS
+   ===================================================================== */
+function header() {
+  const all = tasks(), done = all.filter(t => t.st === 'done').length, pct = all.length ? Math.round(done / all.length * 100) : 0;
+  const soon = all.filter(t => t.st !== 'done' && day(t.e) >= TD() && day(t.e) <= TD() + 14).length, blocked = all.filter(t => t.st === 'blocked').length;
+  const late = all.filter(t => t.st !== 'done' && day(t.e) < TD()).length;
+  const G = gates(), next = G.find(g => day(g.d) >= TD()) || G[G.length - 1], left = next ? Math.max(0, Math.round(day(next.d) - TD())) : 0;
+  const me = P(ME), first = all.length ? all.reduce((m, t) => t.s < m ? t.s : m, all[0].s) : '', last = all.length ? all.reduce((m, t) => t.e > m ? t.e : m, all[0].e) : '';
+  return `<section class="band"><div class="wrapc head">
+  <div class="topbar">${LOGO}<div class="who"><span id="online">${onlineHTML()}</span><span class="save" id="save">${esc(U.status)}</span>
+   <span class="chip" title="${esc(EMAIL)}">${av(ME)} ${esc(me.name)}</span>
+   <button class="btn ghost sm" data-a="export">Export to Excel</button><button class="btn sm" data-a="new">Add task</button><button class="link" data-a="signout">Sign out</button></div></div>
+  <h1>From idea to investor-ready, step by step</h1>
+  <p class="muted" style="max-width:680px;margin:8px 0 0">${all.length} tasks across 9 workstreams and ${G.length} gates${first ? `, ${fmtY(first)} to ${fmtY(last)}` : ''}. The method follows Product Studio's six milestones (Understand, Ideate, Select, Mockup and Analysis, Validate, Build), applied to a venture. Everything you change saves live for Manuela, Taarini and Lamiah.</p>
+  <div class="kpis"><div class="kpi"><span class="muted">Overall progress</span><b>${pct}%</b><div class="bar"><i style="width:${pct}%"></i></div></div>
+   <div class="kpi"><span class="muted">Due in next 14 days</span><b>${soon}</b>${late ? `<span class="muted" style="color:var(--terra)">${late} overdue</span>` : ''}</div>
+   <div class="kpi"><span class="muted">Next gate${next ? ' · ' + esc(next.name) : ''}</span><b>${left} days</b></div>
+   <div class="kpi"><span class="muted">Blocked</span><b style="color:${blocked ? 'var(--terra)' : 'inherit'}">${blocked}</b></div></div>
+  <div class="gates" role="list" aria-label="Gates">${G.map((g, i) => { const ts = all.filter(t => t.gate === g.code), ok = ts.length && ts.every(t => t.st === 'done'); return `<button class="gate" role="listitem" data-gate="${g.id}" title="${esc(g.crit)} (click to edit)">${moon(i)}<b>${esc(g.name)}</b><small>${fmt(g.d)} · ${ok ? 'reached' : esc(g.code)}</small></button>` }).join('')}</div>
+  </div></section>`;
+}
+
+function tabs() {
+  const seen = LS.get('hormona-notes-seen-' + ME, ''), fresh = live('post').filter(r => r.created_at > seen && r.created_by !== EMAIL).length;
+  const T = [['roadmap', 'Roadmap'], ['board', 'Board'], ['list', 'List'], ['interviews', 'Interviews'], ['competitors', 'Competitors'], ['notes', 'Notes'], ['team', 'Team']];
+  const taskView = ['roadmap', 'board', 'list'].includes(U.view);
+  return `<div class="tools"><div class="tabs" role="tablist">${T.map(([k, n]) => `<button role="tab" aria-selected="${U.view === k}" class="${U.view === k ? 'on' : ''}" data-view="${k}">${n}${k === 'notes' && fresh && U.view !== 'notes' ? `<span class="badge">${fresh}</span>` : ''}</button>`).join('')}</div>
+  ${taskView ? `<div class="chips">
+   <select data-owner aria-label="Filter by person"><option value="">Everyone</option><option value="me" ${U.owner === 'me' ? 'selected' : ''}>Only me</option>${people().map(p => `<option value="${p.key}" ${U.owner === p.key ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+   ${U.view === 'roadmap' ? `<span class="seg" aria-label="Color bars by"><button class="${U.colorBy === 'person' ? 'on' : ''}" data-colorby="person">Color by person</button><button class="${U.colorBy === 'ws' ? 'on' : ''}" data-colorby="ws">by workstream</button></span>` : ''}
+   ${U.view === 'list' ? `<button class="chip ${U.hideDone ? 'on' : ''}" data-a="hidedone">Hide done</button>` : ''}
+   ${U.dueSoon ? `<button class="chip on" data-a="duesoon-off">Due soon only ✕</button>` : ''}
+  </div>` : ''}</div>
+  ${taskView ? `<div class="chips" style="margin-bottom:12px"><button class="chip ${!U.ws ? 'on' : ''}" data-ws="">All</button>${Object.entries(WS).map(([k, w]) => `<button class="chip ${U.ws === k ? 'on' : ''}" data-ws="${k}"><span class="dot" style="background:${w[1]}"></span>${w[0]}</button>`).join('')}</div>` : ''}`;
+}
+
+/* ---------- roadmap (drag bars to change dates) ---------- */
+let RG = null;
+function barBg(t) {
+  if (U.colorBy === 'ws') return WS[t.ws] ? WS[t.ws][1] : '#8C8578';
+  const cs = (t.o || []).map(k => P(k).color); if (!cs.length) return '#8C8578'; if (cs.length === 1) return cs[0];
+  const step = 100 / cs.length; return `linear-gradient(90deg,${cs.map((c, i) => `${c} ${i * step}% ${(i + 1) * step}%`).join(',')})`;
+}
+function roadmap() {
+  const all = tasks(), G = gates();
+  let a = day('2026-12-01'), b = day('2027-11-01');
+  all.forEach(t => { a = Math.min(a, day(t.s)); b = Math.max(b, day(t.e) + 1) }); G.forEach(g => b = Math.max(b, day(g.d) + 1));
+  const A = new Date(a * 864e5), B = new Date(b * 864e5);
+  a = Date.UTC(A.getUTCFullYear(), A.getUTCMonth(), 1) / 864e5; b = Date.UTC(B.getUTCFullYear(), B.getUTCMonth() + 1, 1) / 864e5;
+  const W = b - a, X = d => Math.max(0, Math.min(100, (day(d) - a) / W * 100)); RG = {a, W, X};
+  const months = []; for (let d = new Date(a * 864e5); d.getTime() / 864e5 < b; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1))) months.push(d);
+  const tl = (TD() - a) / W * 100, M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const legend = U.colorBy === 'person' ? people().map(p => `<span><span class="dot" style="background:${p.color}"></span>${esc(p.name)}</span>`).join('') : Object.values(WS).map(w => `<span><span class="dot" style="background:${w[1]}"></span>${w[0]}</span>`).join('');
+  let h = `<div class="legend">${legend}<span class="muted">Drag a bar to move it, drag its ends to change start or due date.</span></div><div class="scroll"><div class="rm"><div class="rmrow"><span class="muted">Task</span><div class="track" style="height:24px">${months.map((d, i) => `<span class="muted" style="position:absolute;left:${(d.getTime() / 864e5 - a) / W * 100}%;font-size:12px;border-left:1px solid var(--line);padding-left:4px;height:4000px;pointer-events:none">${M[d.getUTCMonth()]}${d.getUTCMonth() === 0 || i === 0 ? ' ' + d.getUTCFullYear() : ''}</span>`).join('')}</div></div>
+  <div class="rmrow"><span class="muted">Gates</span><div class="track">${G.map((g, i) => `<button data-gate="${g.id}" title="${esc(g.name)}: ${esc(g.crit)} (${fmt(g.d)})" style="position:absolute;left:calc(${X(g.d)}% - 11px);top:4px;border:0;background:none;padding:0">${moon(i, 22)}</button>`).join('')}</div></div>`;
+  const V = vis();
+  for (const [k, w] of Object.entries(WS)) {
+    const ts = V.filter(t => t.ws === k).sort((x, y) => x.s.localeCompare(y.s)); if (!ts.length) continue;
+    h += `<div class="wsh"><span class="dot" style="background:${w[1]}"></span>${w[0]}</div>` + ts.map(t => `<div class="rmrow"><button class="lab" data-open="${t.id}" title="${esc(t.t)} · ${names(t.o)}">${t.st === 'done' ? '✓ ' : ''}${esc(t.t)}</button><div class="track">${tl > 0 && tl < 100 ? `<span style="position:absolute;left:${tl}%;top:0;bottom:0;border-left:2px dashed var(--terra);pointer-events:none"></span>` : ''}<button class="b" data-bar="${t.id}" title="${esc(t.t)}: ${fmt(t.s)} to ${fmt(t.e)} · ${names(t.o)}" aria-label="${esc(t.t)}, ${fmt(t.s)} to ${fmt(t.e)}. Arrow keys move it a day; Shift plus arrows change the due date; Enter opens it." style="left:${X(t.s)}%;width:max(10px,${X(t.e) - X(t.s)}%);background:${barBg(t)};opacity:${t.st === 'done' ? .45 : 1};${t.st === 'blocked' ? 'outline:2px solid var(--terra);outline-offset:2px;' : ''}"><span class="h l"></span><span class="h r"></span></button>${t.gate ? `<span style="position:absolute;left:calc(${X(t.e)}% + 6px);top:6px;font-size:11px;pointer-events:none" class="muted">→ ${esc(t.gate)}</span>` : ''}</div></div>`).join('');
+  }
+  if (!V.length) h += `<p class="empty">No tasks match these filters.</p>`;
+  return h + `<p class="muted" style="margin:10px 0 0;position:relative;background:var(--card)">Dashed line: today. Faded bars are done; outlined bars are blocked. Click a moon to edit a gate.</p></div></div>`;
+}
+
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.b[data-bar]'); if (!b || e.button !== 0) return;
+  const t = task(b.dataset.bar); if (!t) return;
+  drag = {b, id: t.id, mode: e.target.classList.contains('l') ? 'l' : e.target.classList.contains('r') ? 'r' : 'm', x: e.clientX, w: b.parentElement.getBoundingClientRect().width, s: t.s, e: t.e, ns: t.s, ne: t.e, moved: false};
+  b.setPointerCapture(e.pointerId); e.preventDefault();
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return; const dx = e.clientX - drag.x;
+  if (!drag.moved && Math.abs(dx) < 4) return; drag.moved = true; drag.b.classList.add('dragging');
+  const dd = Math.round(dx / drag.w * RG.W); let s = day(drag.s), en = day(drag.e);
+  if (drag.mode === 'm') { s += dd; en += dd } else if (drag.mode === 'l') s = Math.min(s + dd, en); else en = Math.max(en + dd, s);
+  drag.ns = iso(s); drag.ne = iso(en);
+  drag.b.style.left = RG.X(drag.ns) + '%'; drag.b.style.width = `max(10px,${RG.X(drag.ne) - RG.X(drag.ns)}%)`;
+  const tip = $('#tip'); tip.style.display = 'block'; tip.textContent = `${fmt(drag.ns)} → ${fmt(drag.ne)}`; tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY - 30) + 'px';
+});
+function endDrag(cancel) {
+  if (!drag) return; const d = drag; drag = null; $('#tip').style.display = 'none';
+  if (cancel) return render();
+  if (!d.moved) return openTask(d.id);
+  if (d.ns === d.s && d.ne === d.e) return render();
+  const t = task(d.id); patch(d.id, {s: d.ns, e: d.ne});
+  toast(`${t.t.slice(0, 40)}${t.t.length > 40 ? '…' : ''}: ${fmt(d.ns)} to ${fmt(d.ne)}`, () => patch(d.id, {s: d.s, e: d.e}));
+}
+document.addEventListener('pointerup', () => endDrag(false));
+document.addEventListener('pointercancel', () => endDrag(true));
+document.addEventListener('keydown', e => {
+  const b = e.target.closest && e.target.closest('.b[data-bar]'); if (!b || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  e.preventDefault(); const t = task(b.dataset.bar), n = e.key === 'ArrowLeft' ? -1 : 1;
+  if (e.shiftKey) patch(t.id, {e: iso(Math.max(day(t.s), day(t.e) + n))}); else patch(t.id, {s: iso(day(t.s) + n), e: iso(day(t.e) + n)});
+  const nb = $(`.b[data-bar="${t.id}"]`); if (nb) nb.focus();
+});
+
+/* ---------- board ---------- */
+function board() {
+  return `<div class="board">${Object.entries(STS).map(([k, n]) => { const ts = vis().filter(t => t.st === k).sort((x, y) => x.e.localeCompare(y.e)); return `<div class="col" data-col="${k}"><h3>${n}<span class="muted">${ts.length}</span></h3>${ts.map(t => `<div class="tc" draggable="true" data-card="${t.id}" style="--pc:${P(t.o[0]).color}"><div style="display:flex;gap:6px;align-items:center"><span class="dot" style="background:${WS[t.ws] ? WS[t.ws][1] : '#999'}"></span><span class="muted">${WS[t.ws] ? WS[t.ws][0] : ''}</span>${t.gate ? `<span class="pill st-doing" style="margin-left:auto">${esc(t.gate)}</span>` : ''}</div><button class="t" data-open="${t.id}">${esc(t.t)}</button><div class="muted" style="display:flex;align-items:center;gap:6px">${avs(t.o)} ${names(t.o)} · <span style="${dueSoon(t) ? 'color:var(--terra);font-weight:700' : ''}">due ${fmt(t.e)}</span></div><select data-st="${t.id}" aria-label="Status">${Object.entries(STS).map(([s, l]) => `<option value="${s}" ${t.st === s ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`).join('') || '<p class="muted" style="padding:0 6px">Nothing here</p>'}</div>` }).join('')}</div>
+  <p class="muted">Drag cards between columns, or use the menu on each card.</p>`;
+}
+let dragCard = null;
+document.addEventListener('dragstart', e => { const c = e.target.closest && e.target.closest('[data-card]'); if (c) { dragCard = c.dataset.card; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragCard) } });
+document.addEventListener('dragover', e => { const col = e.target.closest && e.target.closest('[data-col]'); if (col && dragCard) { e.preventDefault(); $$('.col.over').forEach(c => c !== col && c.classList.remove('over')); col.classList.add('over') } });
+document.addEventListener('drop', e => { const col = e.target.closest && e.target.closest('[data-col]'); if (col && dragCard) { e.preventDefault(); setStatusOf(dragCard, col.dataset.col) } dragCard = null; $$('.col.over').forEach(c => c.classList.remove('over')) });
+document.addEventListener('dragend', () => { dragCard = null; $$('.col.over').forEach(c => c.classList.remove('over')) });
+function setStatusOf(id, st) { const t = task(id); if (!t || t.st === st) return; patch(id, {st, doneAt: st === 'done' ? todayISO() : ''}); if (st === 'done') toast('Nice work! Marked done.', () => patch(id, {st: t.st, doneAt: t.doneAt || ''})) }
+
+/* ---------- list (with archive of deleted tasks) ---------- */
+function list() {
+  let h = ''; const V = vis();
+  for (const [k, w] of Object.entries(WS)) {
+    const ts = V.filter(t => t.ws === k).sort((x, y) => x.s.localeCompare(y.s)); if (!ts.length) continue;
+    const all = tasks().filter(t => t.ws === k), dn = all.filter(t => t.st === 'done').length;
+    h += `<h3 class="wsh" style="font-size:18px;margin-top:16px"><span class="dot" style="background:${w[1]}"></span>${w[0]} <span class="muted">${dn} of ${all.length} done</span></h3><table class="stack"><thead><tr><th style="width:38%">Task</th><th>Owner</th><th>Start</th><th>Due</th><th>Status</th></tr></thead><tbody>${ts.map(t => `<tr class="${t.st === 'done' ? 'isdone' : ''}"><td data-l="Task"><button data-open="${t.id}" style="border:0;background:none;padding:0;text-align:left;font-weight:700">${t.st === 'done' ? '✓ ' : ''}${esc(t.t)}</button><div class="muted">${esc(t.out)}${t.ref ? ' · ' + esc(t.ref) : ''}${t.doneAt ? ' · completed ' + fmt(t.doneAt) : ''}</div></td><td data-l="Owner"><span style="display:inline-flex;gap:6px;align-items:center">${avs(t.o)} <span>${names(t.o)}</span></span></td><td class="d" data-l="Start"><input type="date" value="${t.s}" data-s="${t.id}" aria-label="Start date"></td><td class="d" data-l="Due"><input type="date" value="${t.e}" data-e="${t.id}" aria-label="Due date" style="${dueSoon(t) ? 'border-color:var(--terra)' : ''}"></td><td data-l="Status"><select data-st="${t.id}" aria-label="Status">${Object.entries(STS).map(([s, l]) => `<option value="${s}" ${t.st === s ? 'selected' : ''}>${l}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>`;
+  }
+  if (!h) h = `<p class="empty">No tasks match these filters.</p>`;
+  const del = [...R.values()].filter(r => r.kind === 'task' && r.deleted_at).sort((x, y) => y.deleted_at.localeCompare(x.deleted_at));
+  if (del.length) h += `<details style="margin-top:24px"><summary class="wsh" style="cursor:pointer;font-size:18px">Archive: deleted tasks <span class="muted">${del.length}</span></summary><table class="stack"><thead><tr><th>Task</th><th>Owner</th><th>Deleted</th><th></th></tr></thead><tbody>${del.map(r => `<tr><td data-l="Task">${esc(r.data.t)}<div class="muted">${WS[r.data.ws] ? WS[r.data.ws][0] : ''} · ${fmt(r.data.s)} to ${fmt(r.data.e)}</div></td><td data-l="Owner">${names(r.data.o)}</td><td data-l="Deleted">${ago(r.deleted_at)}${byEmail(r.updated_by) ? ' by ' + esc(byEmail(r.updated_by).name) : ''}</td><td data-l=""><span style="display:flex;gap:12px"><button class="link" data-a="restore" data-id="${r.id}">Restore</button><button class="link" style="color:var(--soft)" data-a="destroy" data-id="${r.id}">Delete forever</button></span></td></tr>`).join('')}</tbody></table></details>`;
+  return h;
+}
+
+/* ---------- interviews ---------- */
+function interviews() {
+  const all = live('interview').map(obj);
+  const cnt = k => all.filter(i => i.type === k).length;
+  return `<div class="progress3">${Object.entries(TARGET).map(([k, n]) => { const c = cnt(k), p = Math.min(100, Math.round(c / n * 100)); return `<div class="kpi"><span class="muted">${ITYPES[k]} interviews</span><b>${c} <span class="muted" style="font-size:15px">of ${n}</span></b><div class="bar"><i style="width:${p}%"></i></div></div>` }).join('')}</div>
+  <div class="tools" style="margin-top:0"><div class="chips"><input type="search" data-iq placeholder="Search names, pains, quotes…" value="${esc(U.iq)}" aria-label="Search interviews" style="min-width:240px">
+  <select data-itype aria-label="Filter by type"><option value="">All types</option>${Object.entries(ITYPES).map(([k, n]) => `<option value="${k}" ${U.itype === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+  <button class="btn" data-a="new-interview">Log an interview</button></div><div id="ilist">${interviewCards()}</div>`;
+}
+function interviewCards() {
+  const q = U.iq.toLowerCase();
+  const all = live('interview').map(obj).filter(i => (!U.itype || i.type === U.itype) && (!q || JSON.stringify(i).toLowerCase().includes(q))).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  if (!all.length) return `<p class="empty">${live('interview').length ? 'No interviews match.' : 'No interviews logged yet. Log the first one after your next call.'}</p>`;
+  return `<div class="cards">${all.map(i => `<button class="card" data-interview="${i.id}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="pill st-todo">${esc(ITYPES[i.type] || 'Other')}${i.segment ? ' · ' + esc(i.segment) : ''}</span>${i.followUp ? '<span class="pill st-blocked">Follow up</span>' : ''}</div><h3>${esc(i.name || 'Unnamed')}</h3><div class="muted" style="display:flex;gap:6px;align-items:center">${i.by ? av(i.by) + ' ' + esc(P(i.by).name) + ' · ' : ''}${fmtY(i.date)}</div>${i.pains ? `<div class="clamp" style="font-size:14px">${esc(i.pains)}</div>` : ''}${i.quotes ? `<div class="quote clamp">“${esc(i.quotes.split('\n')[0])}”</div>` : ''}</button>`).join('')}</div>`;
+}
+
+/* ---------- competitors ---------- */
+function competitors() {
+  const C = comps(), F = features();
+  const head = `<div class="tools" style="margin-top:0"><span class="seg"><button class="${U.cview === 'matrix' ? 'on' : ''}" data-cview="matrix">Feature matrix</button><button class="${U.cview === 'cards' ? 'on' : ''}" data-cview="cards">Profiles</button></span><span class="chips"><button class="btn ghost" data-a="new-feature">Add feature</button><button class="btn" data-a="new-comp">Add competitor</button></span></div>`;
+  if (!C.length) return head + `<p class="empty">No competitors yet.</p>`;
+  if (U.cview === 'matrix') return head + `<div class="scroll"><table class="matrix"><thead><tr><th>Company</th>${F.map(f => `<th class="fh"><button data-feature="${f.id}" title="Rename or remove">${esc(f.name)}</button></th>`).join('')}<th>Copy risk</th></tr></thead><tbody>${C.map(c => `<tr class="${c.self ? 'self' : ''}"><td><button class="link" style="color:var(--ink);font-size:14px" data-comp="${c.id}">${esc(c.name)}</button><div class="muted">${esc(c.category || '')}</div></td>${F.map(f => { const on = (c.features || []).includes(f.id); return `<td><button class="tick ${on ? 'on' : ''}" data-tick="${c.id}|${f.id}" aria-pressed="${on}" aria-label="${esc(c.name)}: ${esc(f.name)}">${on ? '✓' : ''}</button></td>` }).join('')}<td>${c.copyRisk ? `<span class="pill risk-${c.copyRisk}">${c.copyRisk}</span>` : '<span class="muted">–</span>'}</td></tr>`).join('')}</tbody></table></div><p class="muted">Click a box to toggle a feature. Click a company to edit its profile, or a column name to rename it.</p>`;
+  return head + `<div class="cards">${C.map(c => `<button class="card" data-comp="${c.id}" style="${c.self ? 'box-shadow:0 0 0 2px var(--gold)' : ''}"><div style="display:flex;justify-content:space-between;gap:8px"><h3>${esc(c.name)}</h3>${c.copyRisk ? `<span class="pill risk-${c.copyRisk}">${RISK[c.copyRisk]}</span>` : ''}</div><div class="muted">${esc(c.category || '')}${c.pricing ? ' · ' + esc(c.pricing) : ''}</div>${c.audience ? `<div style="font-size:14px"><b>For:</b> ${esc(c.audience)}</div>` : ''}<div class="fchips">${(c.features || []).map(f => R.get(f) && !R.get(f).deleted_at ? `<span>${esc(R.get(f).data.name)}</span>` : '').join('')}</div>${c.strengths ? `<div class="clamp" style="font-size:14px"><b>Strengths:</b> ${esc(c.strengths)}</div>` : ''}${c.weaknesses ? `<div class="clamp" style="font-size:14px"><b>Gaps:</b> ${esc(c.weaknesses)}</div>` : ''}${c.notes ? `<div class="muted clamp">${esc(c.notes)}</div>` : ''}</button>`).join('')}</div>`;
+}
+
+/* ---------- notes wall ---------- */
+function notes() {
+  LS.set('hormona-notes-seen-' + ME, new Date().toISOString());
+  const all = live('post').map(obj).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b._r.created_at.localeCompare(a._r.created_at));
+  const me = P(ME);
+  return `<form class="compose" id="f-post" style="border-top:5px solid ${me.color}"><div style="display:flex;gap:8px;align-items:center">${av(ME)}<span class="hand" style="color:${me.color}">${esc(me.name)}</span></div><textarea name="text" required placeholder="Write a quick note for the team… (Ctrl or ⌘ + Enter to post)" aria-label="New note"></textarea><div style="display:flex;justify-content:space-between;align-items:center"><label class="muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="pinned"> Pin to top</label><button class="btn">Post note</button></div></form>
+  ${all.length ? `<div class="feed">${all.map(n => { const a = P(n.author); return `<article class="post ${n.pinned ? 'pinned' : ''}" style="--pc:${a.color}"><div class="ph">${av(n.author)}<b style="color:${a.color}">${esc(a.name)}</b><span class="muted">${ago(n._r.created_at)}${n.edited ? ' · edited' : ''}</span>${n.pinned ? '<span class="pill" style="background:var(--gold);color:#3B2A22;margin-left:auto">Pinned</span>' : ''}</div><p>${esc(n.text)}</p><div class="acts"><button class="link" data-a="pin" data-id="${n.id}">${n.pinned ? 'Unpin' : 'Pin'}</button>${n.author === ME ? `<button class="link" data-a="edit-post" data-id="${n.id}">Edit</button><button class="link" style="color:var(--soft)" data-a="del-post" data-id="${n.id}">Delete</button>` : ''}</div></article>` }).join('')}</div>` : '<p class="empty">No notes yet. Post the first one!</p>'}`;
+}
+
+/* ---------- team ---------- */
+function team() {
+  const ps = people(), T = tasks();
+  return `<div class="team">${ps.map(p => { const ts = T.filter(t => t.o.includes(p.key)), open = ts.filter(t => t.st !== 'done').sort((x, y) => x.e.localeCompare(y.e)), late = open.filter(t => day(t.e) < TD()).length; return `<div class="kpi" style="border-top:6px solid ${p.color}"><div style="display:flex;gap:10px;align-items:center"><span class="av" style="background:${p.color};width:36px;height:36px;font-size:16px">${esc(p.name[0])}</span><div><h3 style="font-size:20px">${esc(p.name)}${p.key === ME ? ' <span class="muted">(you)</span>' : ''}</h3><span class="muted">${p.external ? 'External, no login' : esc(p.email || '')}</span></div></div><b style="margin-top:10px">${open.length} <span class="muted" style="font-size:14px">open · ${ts.length - open.length} done${late ? ` · <span style="color:var(--terra)">${late} overdue</span>` : ''}</span></b><div style="display:flex;flex-direction:column;gap:4px;margin-top:8px">${open.slice(0, 5).map(t => `<button class="link" style="color:var(--ink);font-weight:500;text-align:left" data-open="${t.id}"><span class="muted">${fmt(t.e)}</span> ${esc(t.t)}</button>`).join('') || '<span class="muted">Nothing open</span>'}${open.length > 5 ? `<span class="muted">and ${open.length - 5} more</span>` : ''}</div></div>` }).join('')}</div>
+  <div class="kpi" style="margin-top:16px"><h3 style="font-size:18px;margin-bottom:8px">Reassign open tasks</h3><form id="f-reassign" class="chips">Move all open tasks from <select name="from">${ps.map(p => `<option value="${p.key}">${esc(p.name)}</option>`).join('')}</select> to <select name="to">${ps.map((p, i) => `<option value="${p.key}" ${i === 1 ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select><button class="btn sm">Move</button></form><p class="muted" style="margin:8px 0 0">Colors: Manuela purple, Taarini red, Lamiah blue. They are used on bars, cards and notes.</p></div>`;
+}
+
+function sources() {
+  return `<section class="band" style="padding-top:8px"><div class="wrapc"><h2 style="font-size:26px">Benchmarks behind the plan</h2><p class="muted">What the gates are calibrated against. Checked December 2026.</p><div class="src">
+ <div class="kpi"><b style="font-size:20px">SAFEs are the default</b><p class="muted">Carta: convertible notes were a record-low 7% of pre-seed rounds in Q1 2026; SAFEs dominate. <a href="https://carta.com/sg/en/data/state-of-pre-seed-q1-2026-full-report/">Carta, Q1 2026</a></p></div>
+ <div class="kpi"><b style="font-size:20px">$19.7M median seed valuation</b><p class="muted">Through Q3 2026, up 84% from 2021; healthcare tends to sit below AI and hardware. <a href="https://carta.com/data/state-of-private-markets-q3-2026-full-report/">Carta, Q3 2026</a> · <a href="https://pages.fenwick.com/rs/228-VTM-002/images/Fenwick_Venture_Beacon-Q1_2026.pdf">Fenwick</a></p></div>
+ <div class="kpi"><b style="font-size:20px">Consumer traction bar</b><p class="muted">One VC's rule of thumb for consumer apps at pre-seed: 5K+ daily users with heavy engagement. Retention matters more than downloads. <a href="https://16vc.substack.com/p/when-is-your-startup-ready-to-raise">16VC</a></p></div>
+ <div class="kpi"><b style="font-size:20px">Traction before launch counts</b><p class="muted">Pre-seed investors weigh customer evidence, product stage and how fast founders learn; commitments and pre-sales count before launch. <a href="https://www.hustlefund.vc/post/angel-squad-how-to-evaluate-startup-traction-at-the-earliest-stages-it-is-not-about-revenue">Hustle Fund</a></p></div>
+ <div class="kpi"><b style="font-size:20px">Stay a wellness product</b><p class="muted">FDA reissued its General Wellness guidance on Jan 6, 2026: low-risk, wellness-only claims, no disease or diagnostic claims. <a href="https://www.gtlaw.com/en/insights/2026/01/fda-updates-two-digital-health-final-guidance-documents">Greenberg Traurig</a></p></div>
+ <div class="kpi"><b style="font-size:20px">NYC is a top pre-seed hub</b><p class="muted">Bay Area, New York City and Austin led pre-seed activity in Q2 2026. <a href="https://carta.com/sg/en/data/state-of-pre-seed-q2-2026/">Carta, Q2 2026</a></p></div></div>
+ <p class="muted" style="margin-top:14px">Method adapted from the TECH 5900 Product Studio six milestones; tasks tagged M1 to M6 show where each comes from. All dates are proposals to adjust as a team.</p></div></section>`;
+}
+
+/* ---------- reminder banner ---------- */
+function banner() {
+  const el = $('#remind');
+  if (!ME || LS.get('hormona-remind-hide') === todayISO()) { el.innerHTML = ''; return }
+  const td = TD(), due = tasks().filter(t => dueSoon(t) && (!U.remindMine || t.o.includes(ME))).sort((a, b) => a.e.localeCompare(b.e));
+  if (!due.length) { el.innerHTML = ''; return }
+  const lab = t => { const n = Math.round(day(t.e) - td); return n < 0 ? `<em class="late">${-n} day${n === -1 ? '' : 's'} overdue</em>` : n === 0 ? '<em class="late">due today</em>' : n === 1 ? '<em>due tomorrow</em>' : `<em>due ${new Date(Date.parse(t.e)).toLocaleDateString('en-US', {weekday: 'short', timeZone: 'UTC'})}</em>` };
+  el.innerHTML = `<div class="remind" role="region" aria-label="Upcoming deadlines"><div class="rin"><span class="hand" style="flex:none">heads up</span><div class="rlist">${due.slice(0, 5).map(t => `<button data-open="${t.id}">${avs(t.o.slice(0, 2))}${esc(t.t.length > 44 ? t.t.slice(0, 42) + '…' : t.t)} ${lab(t)}</button>`).join('')}${due.length > 5 ? `<button data-a="duesoon" style="padding-left:12px">+${due.length - 5} more</button>` : ''}</div><label class="muted" style="flex:none;display:flex;gap:5px;align-items:center"><input type="checkbox" data-remindmine ${U.remindMine ? 'checked' : ''}> Only mine</label><button class="rx" data-a="remind-hide" title="Hide until tomorrow" aria-label="Hide reminders until tomorrow">×</button></div></div>`;
+}
+
+function render() {
+  if (!ME) return;
+  const sc = $('.scroll'), sl = sc ? sc.scrollLeft : 0, iq = document.activeElement && document.activeElement.matches && document.activeElement.matches('[data-iq]');
+  const v = {roadmap, board, list, interviews, competitors, notes, team}[U.view] || roadmap;
+  $('#app').innerHTML = header() + `<section class="band" style="padding-top:0"><div class="wrapc">${tabs()}${v()}</div></section>` + sources();
+  const nsc = $('.scroll'); if (nsc) nsc.scrollLeft = sl;
+  if (iq) { const i = $('[data-iq]'); i.focus(); i.setSelectionRange(i.value.length, i.value.length) }
+  banner();
+}
+
+/* =====================================================================
+   DIALOGS
+   ===================================================================== */
+const dlg = $('#dlg');
+const ownerChips = (sel) => `<div class="chips">${people().map(p => `<label class="chip" style="border-color:${sel.includes(p.key) ? p.color : 'var(--line)'}"><input type="checkbox" name="o" value="${p.key}" ${sel.includes(p.key) ? 'checked' : ''}><span class="dot" style="background:${p.color}"></span>${esc(p.name)}</label>`).join('')}</div>`;
+const edited = r => r && r.updated_at ? `<p class="muted" style="margin:10px 0 0">Last edited ${ago(r.updated_at)}${byEmail(r.updated_by) ? ' by ' + esc(byEmail(r.updated_by).name) : ''}</p>` : '';
+const footer = (delAct, id) => `<div style="display:flex;gap:8px;justify-content:space-between;margin-top:16px;flex-wrap:wrap">${id ? `<button type="button" class="btn ghost" data-a="${delAct}" data-id="${id}">Delete</button>` : '<span></span>'}<span style="display:flex;gap:8px"><button type="button" class="btn ghost" data-a="close">Cancel</button><button class="btn">Save</button></span></div>`;
+
+function openTask(id) {
+  const t = id ? task(id) : {ws: U.ws || 'research', t: '', o: [ME], s: todayISO(), e: iso(TD() + 14), st: 'todo', why: '', out: '', gate: '', ref: ''};
+  if (!t) return;
+  dlg.innerHTML = `<form class="dlg" id="tf"><div class="hand">${id ? esc(WS[t.ws] ? WS[t.ws][0] : '') : 'new task'}${t.ref ? ' · ' + esc(t.ref) : ''}</div><input type="text" name="t" value="${esc(t.t)}" required aria-label="Task title" placeholder="What needs to happen?" style="width:100%;font:500 20px Fraunces,serif;margin:6px 0 12px">
+  <label class="muted">Why it matters</label><textarea name="why" rows="3" class="full">${esc(t.why)}</textarea>
+  <label class="muted">Done when</label><input type="text" name="out" value="${esc(t.out)}" class="full">
+  <div class="grid2"><label class="muted">Workstream<select name="ws" style="width:100%">${Object.entries(WS).map(([k, w]) => `<option value="${k}" ${t.ws === k ? 'selected' : ''}>${w[0]}</option>`).join('')}</select></label><label class="muted">Status<select name="st" style="width:100%">${Object.entries(STS).map(([k, l]) => `<option value="${k}" ${t.st === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+  <label class="muted">Start<input type="date" name="s" value="${t.s}" required style="width:100%"></label><label class="muted">Due<input type="date" name="e" value="${t.e}" required style="width:100%"></label>
+  <label class="muted">Feeds gate<select name="gate" style="width:100%"><option value="">None</option>${gates().map(g => `<option value="${g.code}" ${t.gate === g.code ? 'selected' : ''}>${esc(g.code)}: ${esc(g.name)}</option>`).join('')}</select></label><label class="muted">Milestone<input type="text" name="ref" value="${esc(t.ref)}" placeholder="e.g. M5 Validate" style="width:100%"></label></div>
+  <p class="muted" style="margin:12px 0 4px">Assigned to</p>${ownerChips(t.o)}
+  ${t.doneAt ? `<p class="muted">Completed ${fmtY(t.doneAt)}</p>` : ''}${id ? edited(R.get(id)) : ''}
+  ${footer('del-task', id)}<input type="hidden" name="rid" value="${id || ''}"></form>`;
+  dlg.showModal();
+}
+function openGate(id) {
+  const g = task(id);
+  dlg.innerHTML = `<form class="dlg" id="gf"><div class="hand">gate ${esc(g.code)}</div><label class="muted">Name</label><input type="text" name="name" value="${esc(g.name)}" required class="full"><label class="muted">Date</label><input type="date" name="d" value="${g.d}" required class="full"><label class="muted">We pass this gate when</label><textarea name="crit" rows="3" class="full">${esc(g.crit)}</textarea>${edited(R.get(id))}${footer('', '')}<input type="hidden" name="rid" value="${id}"></form>`;
+  dlg.showModal();
+}
+function openInterview(id) {
+  const i = id ? task(id) : {name: '', type: 'consumer', segment: '', date: todayISO(), by: ME, channel: '', pains: '', quotes: '', spend: '', wtp: '', insights: '', next: '', followUp: false, tags: ''};
+  const segs = [...new Set(['PCOS or hormonal skin', 'Perimenopause', 'Postpartum', 'Endometriosis', 'OB-GYN', 'Endocrinologist', 'Dermatologist', 'Nurse practitioner', ...live('interview').map(r => r.data.segment).filter(Boolean)])];
+  dlg.innerHTML = `<form class="dlg" id="if"><div class="hand">${id ? 'interview' : 'log an interview'}</div><input type="text" name="name" value="${esc(i.name)}" required placeholder="Name or alias" aria-label="Name or alias" style="width:100%;font:500 20px Fraunces,serif;margin:6px 0 12px">
+  <div class="grid2"><label class="muted">Type<select name="type" style="width:100%">${Object.entries(ITYPES).map(([k, n]) => `<option value="${k}" ${i.type === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label class="muted">Segment or role<input type="text" name="segment" list="segs" value="${esc(i.segment)}" style="width:100%"><datalist id="segs">${segs.map(s => `<option value="${esc(s)}">`).join('')}</datalist></label>
+  <label class="muted">Date<input type="date" name="date" value="${i.date}" style="width:100%"></label><label class="muted">Interviewed by<select name="by" style="width:100%">${people().filter(p => !p.external).map(p => `<option value="${p.key}" ${i.by === p.key ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label></div>
+  <label class="muted" style="margin-top:10px">How (Zoom, phone, in person) and where you found them</label><input type="text" name="channel" value="${esc(i.channel)}" class="full">
+  <label class="muted">Pains and problems</label><textarea name="pains" rows="3" class="full">${esc(i.pains)}</textarea>
+  <label class="muted">Memorable quotes (one per line)</label><textarea name="quotes" rows="3" class="full">${esc(i.quotes)}</textarea>
+  <div class="grid2"><label class="muted">What they use or spend today<textarea name="spend" rows="2" style="width:100%">${esc(i.spend)}</textarea></label><label class="muted">Would they pay? How much?<textarea name="wtp" rows="2" style="width:100%">${esc(i.wtp)}</textarea></label></div>
+  <label class="muted" style="margin-top:10px">Key insights for Hormona</label><textarea name="insights" rows="3" class="full">${esc(i.insights)}</textarea>
+  <label class="muted">Next step</label><input type="text" name="next" value="${esc(i.next)}" class="full">
+  <div class="grid2"><label class="muted">Tags (comma separated)<input type="text" name="tags" value="${esc(i.tags)}" style="width:100%"></label><label class="muted" style="display:flex;gap:6px;align-items:center;margin-top:18px"><input type="checkbox" name="followUp" ${i.followUp ? 'checked' : ''}> Needs a follow-up</label></div>
+  ${id ? edited(R.get(id)) : ''}${footer('del-interview', id)}<input type="hidden" name="rid" value="${id || ''}"></form>`;
+  dlg.showModal();
+}
+function openComp(id) {
+  const c = id ? task(id) : {name: '', category: '', url: '', pricing: '', audience: '', holds: '', strengths: '', weaknesses: '', copyRisk: '', notes: '', features: []};
+  dlg.innerHTML = `<form class="dlg" id="cf"><div class="hand">${id ? 'competitor' : 'new competitor'}</div><input type="text" name="name" value="${esc(c.name)}" required placeholder="Company or product" aria-label="Name" style="width:100%;font:500 20px Fraunces,serif;margin:6px 0 12px">
+  <div class="grid2"><label class="muted">Category<input type="text" name="category" value="${esc(c.category)}" style="width:100%"></label><label class="muted">Website<input type="url" name="url" value="${esc(c.url)}" placeholder="https://" style="width:100%"></label>
+  <label class="muted">Pricing<input type="text" name="pricing" value="${esc(c.pricing)}" style="width:100%"></label><label class="muted">Copy risk (could they copy us in 6 months?)<select name="copyRisk" style="width:100%"><option value="">Not rated</option>${Object.keys(RISK).map(k => `<option value="${k}" ${c.copyRisk === k ? 'selected' : ''}>${k[0].toUpperCase() + k.slice(1)}</option>`).join('')}</select></label></div>
+  <label class="muted" style="margin-top:10px">Who it's for</label><input type="text" name="audience" value="${esc(c.audience)}" class="full">
+  <p class="muted" style="margin:4px 0">Functionalities</p><div class="chips" style="margin-bottom:10px">${features().map(f => `<label class="chip"><input type="checkbox" name="features" value="${f.id}" ${(c.features || []).includes(f.id) ? 'checked' : ''}>${esc(f.name)}</label>`).join('')}</div>
+  <label class="muted">Data they hold</label><textarea name="holds" rows="2" class="full">${esc(c.holds)}</textarea>
+  <div class="grid2"><label class="muted">Strengths<textarea name="strengths" rows="3" style="width:100%">${esc(c.strengths)}</textarea></label><label class="muted">Gaps we can win on<textarea name="weaknesses" rows="3" style="width:100%">${esc(c.weaknesses)}</textarea></label></div>
+  <label class="muted" style="margin-top:10px">Notes</label><textarea name="notes" rows="2" class="full">${esc(c.notes)}</textarea>
+  ${c.url ? `<p class="muted"><a href="${esc(c.url)}" target="_blank" rel="noopener">Open website</a></p>` : ''}${id ? edited(R.get(id)) : ''}${footer(c.self ? '' : 'del-comp', c.self ? '' : id)}<input type="hidden" name="rid" value="${id || ''}"></form>`;
+  dlg.showModal();
+}
+function openFeature(id) {
+  const f = id ? task(id) : {name: ''};
+  dlg.innerHTML = `<form class="dlg" id="ff"><div class="hand">${id ? 'feature column' : 'new feature column'}</div><input type="text" name="name" value="${esc(f.name)}" required placeholder="e.g. Ingredient explanations" aria-label="Feature name" class="full" style="font-size:17px">${footer('del-feature', id)}<input type="hidden" name="rid" value="${id || ''}"></form>`;
+  dlg.showModal();
+}
+function openPost(id) {
+  const n = task(id);
+  dlg.innerHTML = `<form class="dlg" id="pf"><div class="hand">edit note</div><textarea name="text" rows="5" required class="full">${esc(n.text)}</textarea>${footer('', '')}<input type="hidden" name="rid" value="${id}"></form>`;
+  dlg.showModal();
+}
+
+document.addEventListener('submit', e => {
+  const f = e.target, fd = new FormData(f), id = fd.get("rid"), g = k => String(fd.get(k) ?? '').trim();
+  if (f.id === 'tf') {
+    e.preventDefault(); const old = id ? task(id) : null;
+    const v = {t: g('t'), why: g('why'), out: g('out'), ws: g('ws'), st: g('st'), s: g('s'), e: g('e'), gate: g('gate'), ref: g('ref'), o: fd.getAll('o')};
+    if (!v.o.length) v.o = [ME]; if (v.e < v.s) v.e = v.s;
+    v.doneAt = v.st === 'done' ? (old && old.doneAt) || todayISO() : '';
+    if (old) { const {id: _i, _r, ...rest} = old; put('task', id, {...rest, ...v}) } else { put('task', uid('task'), v); toast('Task added') }
+    dlg.close();
+  }
+  if (f.id === 'gf') { e.preventDefault(); patch(id, {name: g('name'), d: g('d'), crit: g('crit')}); dlg.close() }
+  if (f.id === 'if') {
+    e.preventDefault();
+    const v = {name: g('name'), type: g('type'), segment: g('segment'), date: g('date'), by: g('by'), channel: g('channel'), pains: g('pains'), quotes: g('quotes'), spend: g('spend'), wtp: g('wtp'), insights: g('insights'), next: g('next'), tags: g('tags'), followUp: !!fd.get('followUp')};
+    if (id) patch(id, v); else { put('interview', uid('int'), v); toast('Interview saved') }
+    dlg.close();
+  }
+  if (f.id === 'cf') {
+    e.preventDefault();
+    const v = {name: g('name'), category: g('category'), url: g('url'), pricing: g('pricing'), copyRisk: g('copyRisk'), audience: g('audience'), holds: g('holds'), strengths: g('strengths'), weaknesses: g('weaknesses'), notes: g('notes'), features: fd.getAll('features')};
+    if (id) patch(id, v); else put('competitor', uid('comp'), {...v, order: comps().length + 1});
+    dlg.close();
+  }
+  if (f.id === 'ff') { e.preventDefault(); if (id) patch(id, {name: g('name')}); else put('feature', uid('feat'), {name: g('name'), order: features().length + 1}); dlg.close() }
+  if (f.id === 'pf') { e.preventDefault(); patch(id, {text: g('text'), edited: true}); dlg.close() }
+  if (f.id === 'f-post') { e.preventDefault(); const text = g('text'); if (!text) return; put('post', uid('post'), {text, author: ME, pinned: !!fd.get('pinned')}) }
+  if (f.id === 'f-reassign') {
+    e.preventDefault(); const from = g('from'), to = g('to'); if (from === to) return toast('Pick two different people');
+    const ts = tasks().filter(t => t.st !== 'done' && t.o.includes(from)); if (!ts.length) return toast(`${P(from).name} has no open tasks`);
+    if (!confirm(`Move ${ts.length} open tasks from ${P(from).name} to ${P(to).name}?`)) return;
+    const before = ts.map(t => [t.id, t.o]);
+    ts.forEach(t => patch(t.id, {o: [...new Set(t.o.map(k => k === from ? to : k))]}));
+    toast(`Moved ${ts.length} tasks to ${P(to).name}`, () => before.forEach(([i, o]) => patch(i, {o})));
+  }
+});
+document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && e.target.closest && e.target.closest('#f-post')) e.target.closest('form').requestSubmit() });
+
+/* =====================================================================
+   CLICKS AND CHANGES
+   ===================================================================== */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const D = b.dataset;
+  if (D.demo) { sessionStorage.setItem('hormona-demo-who', D.demo); return start(D.demo + '@demo') }
+  if (D.bar) { if (e.detail === 0) openTask(D.bar); return }
+  if (D.view) { U.view = D.view; LS.set('hormona-view', D.view); return render() }
+  if (D.ws !== undefined) { U.ws = D.ws || null; return render() }
+  if (D.colorby) { U.colorBy = D.colorby; LS.set('hormona-colorby', D.colorby); return render() }
+  if (D.cview) { U.cview = D.cview; return render() }
+  if (D.open) return openTask(D.open);
+  if (D.gate) return openGate(D.gate);
+  if (D.interview) return openInterview(D.interview);
+  if (D.comp) return openComp(D.comp);
+  if (D.feature) return openFeature(D.feature);
+  if (D.tick) { const [c, f] = D.tick.split('|'), cur = task(c).features || []; return patch(c, {features: cur.includes(f) ? cur.filter(x => x !== f) : [...cur, f]}) }
+  const id = D.id;
+  switch (D.a) {
+    case 'new': return openTask(null);
+    case 'new-interview': return openInterview(null);
+    case 'new-comp': return openComp(null);
+    case 'new-feature': return openFeature(null);
+    case 'close': return dlg.close();
+    case 'signout': return signOut();
+    case 'export': return exportXlsx(b);
+    case 'undo': { const u = toast.undo; $('#toastbox').innerHTML = ''; toast.undo = null; if (u) u(); return }
+    case 'resend': return sendCode(D.email, null);
+    case 'change-email': return signIn('email');
+    case 'hidedone': U.hideDone = !U.hideDone; return render();
+    case 'duesoon': U.dueSoon = true; U.view = 'list'; U.ws = null; return render();
+    case 'duesoon-off': U.dueSoon = false; return render();
+    case 'remind-hide': LS.set('hormona-remind-hide', todayISO()); return banner();
+    case 'del-task': dlg.close(); archive(id); return toast('Task moved to the archive (List tab)', () => restore(id));
+    case 'restore': restore(id); return toast('Task restored');
+    case 'destroy': if (confirm('Delete this task forever? This cannot be undone.')) destroy(id); return;
+    case 'del-interview': dlg.close(); archive(id); return toast('Interview deleted', () => restore(id));
+    case 'del-comp': dlg.close(); archive(id); return toast('Competitor removed', () => restore(id));
+    case 'del-feature': dlg.close(); archive(id); return toast('Feature column removed', () => restore(id));
+    case 'pin': return patch(id, {pinned: !task(id).pinned});
+    case 'edit-post': return openPost(id);
+    case 'del-post': archive(id); return toast('Note deleted', () => restore(id));
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target, D = el.dataset;
+  if (D.owner !== undefined) { U.owner = el.value; return render() }
+  if (D.itype !== undefined) { U.itype = el.value; return render() }
+  if (D.remindmine !== undefined) { U.remindMine = el.checked; LS.set('hormona-remind-mine', el.checked ? '1' : '0'); return banner() }
+  if (D.st) return setStatusOf(D.st, el.value);
+  if (D.s || D.e) { const id = D.s || D.e, t = task(id); if (!el.value) return render(); let s = D.s ? el.value : t.s, en = D.e ? el.value : t.e; if (en < s) { if (D.s) en = s; else s = en } return patch(id, {s, e: en}) }
+});
+document.addEventListener('input', e => { if (e.target.matches('[data-iq]')) { U.iq = e.target.value; const l = $('#ilist'); if (l) l.innerHTML = interviewCards() } });
+
+/* =====================================================================
+   EXPORT TO EXCEL (one workbook, one sheet per area)
+   ===================================================================== */
+function loadScript(src) { return new Promise((ok, no) => { if (window.XLSX) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s) }) }
+async function exportXlsx(btn) {
+  const label = btn.textContent; btn.textContent = 'Preparing…'; btn.disabled = true;
+  const by = e => (byEmail(e) || {}).name || e || '';
+  const taskRow = (t, r) => ({Workstream: WS[t.ws] ? WS[t.ws][0] : t.ws, Task: t.t, 'Assigned to': (t.o || []).map(k => P(k).name).join(', '), Start: t.s, Due: t.e, Status: STS[t.st] || t.st, 'Completed on': t.doneAt || '', Gate: t.gate || '', Milestone: t.ref || '', 'Why it matters': t.why || '', 'Done when': t.out || '', 'Last edited by': by(r.updated_by), 'Last edited': r.updated_at ? r.updated_at.slice(0, 10) : ''});
+  const sheets = {
+    Tasks: tasks().sort((a, b) => a.s.localeCompare(b.s)).map(t => taskRow(t, t._r)),
+    'Deleted tasks': [...R.values()].filter(r => r.kind === 'task' && r.deleted_at).map(r => ({...taskRow(r.data, r), 'Deleted on': r.deleted_at.slice(0, 10)})),
+    Gates: gates().map(g => ({Gate: g.code, Name: g.name, Date: g.d, 'Pass when': g.crit})),
+    Interviews: live('interview').map(obj).sort((a, b) => (a.date || '').localeCompare(b.date || '')).map(i => ({Date: i.date, Name: i.name, Type: ITYPES[i.type] || i.type, Segment: i.segment, 'Interviewed by': P(i.by).name, How: i.channel, Pains: i.pains, Quotes: i.quotes, 'Uses or spends today': i.spend, 'Would pay': i.wtp, Insights: i.insights, 'Next step': i.next, 'Follow up': i.followUp ? 'Yes' : '', Tags: i.tags})),
+    Competitors: comps().map(c => { const row = {Company: c.name, Category: c.category, Website: c.url, Pricing: c.pricing, 'For': c.audience, 'Copy risk': c.copyRisk, 'Data they hold': c.holds, Strengths: c.strengths, Gaps: c.weaknesses, Notes: c.notes}; features().forEach(f => row[f.name] = (c.features || []).includes(f.id) ? 'Yes' : ''); return row }),
+    Notes: live('post').map(obj).sort((a, b) => a._r.created_at.localeCompare(b._r.created_at)).map(n => ({Posted: n._r.created_at.slice(0, 16).replace('T', ' '), By: P(n.author).name, Note: n.text, Pinned: n.pinned ? 'Yes' : ''}))
+  };
+  try {
+    await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+    const wb = XLSX.utils.book_new();
+    for (const [name, data] of Object.entries(sheets)) {
+      const ws = XLSX.utils.json_to_sheet(data.length ? data : [{'(empty)': ''}]);
+      const keys = Object.keys(data[0] || {'(empty)': ''});
+      ws['!cols'] = keys.map(k => ({wch: Math.min(60, Math.max(k.length + 2, ...data.map(r => String(r[k] ?? '').length > 60 ? 60 : String(r[k] ?? '').length + 2)))}));
+      ws['!autofilter'] = {ref: ws['!ref']};
+      XLSX.utils.book_append_sheet(wb, ws, name);
+    }
+    XLSX.writeFile(wb, `Hormona planner ${todayISO()}.xlsx`);
+    toast('Excel file downloaded');
+  } catch (err) {
+    const rows = sheets.Tasks, keys = Object.keys(rows[0] || {});
+    const csv = [keys, ...rows.map(r => keys.map(k => r[k]))].map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], {type: 'text/csv'})); a.download = `Hormona tasks ${todayISO()}.csv`; a.click();
+    toast('Excel library unavailable, so tasks were downloaded as CSV (opens in Excel)');
+  }
+  btn.textContent = label; btn.disabled = false;
+}
+
+/* =====================================================================
+   DEMO DATA (only used before Supabase is connected)
+   ===================================================================== */
+function demoPeople() { return [{key: 'manuela', name: 'Manuela', email: 'manuela@demo', color: '#7B4FA6', order: 1}, {key: 'taarini', name: 'Taarini', email: 'taarini@demo', color: '#C8413B', order: 2}, {key: 'lamiah', name: 'Lamiah', email: 'lamiah@demo', color: '#3A6FB8', order: 3}, {key: 'advisors', name: 'Advisors', email: '', color: '#8C8578', order: 4, external: true}] }
+function demoSeed() {
+  const now = new Date().toISOString(), t0 = TD(), r = (id, kind, data) => ({id, kind, data, deleted_at: null, created_at: now, created_by: 'manuela@demo', updated_at: now, updated_by: 'manuela@demo'});
+  const out = demoPeople().map(p => r('person-' + p.key, 'person', p));
+  [['G1', 30, 'Problem worth solving', 'Research shows one urgent, frequent, paid-for problem'], ['G2', 70, 'Concept and moat chosen', 'One concept wins on all four lenses'], ['G3', 140, 'Riskiest assumptions validated', 'Experiments hit thresholds set in advance'], ['G4', 260, 'Beta retention signal', 'Beta users keep coming back after 4 weeks'], ['G5', 320, 'Pre-seed raised', 'SAFE round closed']].forEach((g, i) => out.push(r('gate-' + g[0], 'gate', {code: g[0], d: iso(t0 + g[1]), name: g[2], crit: g[3], order: i + 1})));
+  [['research', 'Sample: write the assumption map', ['manuela'], -3, 2, 'doing'], ['research', 'Sample: interview guide', ['taarini'], 0, 1, 'todo'], ['research', 'Sample: 25 consumer interviews', ['manuela', 'taarini'], 5, 40, 'todo'], ['moat', 'Sample: competitor teardown', ['taarini'], 3, 30, 'todo'], ['ops', 'Sample: workspace setup', ['lamiah'], -6, -1, 'todo'], ['build', 'Sample: architecture sketch', ['lamiah'], 20, 60, 'todo'], ['ops', 'Sample: founder agreement', ['manuela'], -10, -2, 'done']].forEach((t, i) => out.push(r('task-d' + i, 'task', {ws: t[0], t: t[1], o: t[2], s: iso(t0 + t[3]), e: iso(t0 + t[4]), st: t[5], why: 'Demo task. Your real plan loads from Supabase.', out: '', gate: '', ref: '', doneAt: t[5] === 'done' ? iso(t0 - 2) : ''})));
+  [['cycle', 'Cycle tracking'], ['scanner', 'Product scanner'], ['ai', 'AI assistant'], ['community', 'Community']].forEach(([k, n], i) => out.push(r('feat-' + k, 'feature', {name: n, order: i})));
+  out.push(r('comp-hormona', 'competitor', {self: true, name: 'Hormona (us)', category: 'Hormone-aware companion', features: ['feat-cycle', 'feat-scanner', 'feat-ai'], copyRisk: ''}));
+  out.push(r('comp-sample', 'competitor', {name: 'Sample competitor', category: 'Cycle tracking app', features: ['feat-cycle'], copyRisk: 'high', notes: 'Demo entry'}));
+  out.push(r('int-sample', 'interview', {name: 'Sample interviewee', type: 'consumer', segment: 'Perimenopause', date: iso(t0 - 1), by: 'taarini', pains: 'Demo: hard to tell which products affect symptoms.', quotes: 'I just want someone to tell me what is safe.', followUp: true}));
+  out.push(r('post-demo', 'post', {text: 'This is demo mode. Connect Supabase to share everything live between the three of you.', author: 'manuela', pinned: true}));
+  return out;
+}
+
+boot();
+})();
+</script>
+</body>
+</html>
